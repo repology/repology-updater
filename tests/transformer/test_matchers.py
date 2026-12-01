@@ -332,6 +332,16 @@ def test_wwwprefix():
     )
 
 
+def test_nowww():
+    check_transformer(
+        '[ { nowww: true, setname: bar } ]',
+        PackageSample(name='p1', version='1.0', links=[(Lt.UPSTREAM_HOMEPAGE, 'http://foo/xxx')]).expect(effname='p1'),
+        PackageSample(name='p2', version='1.0', links=[(Lt.UPSTREAM_DOWNLOAD, 'http://foo/xxx')]).expect(effname='p2'),
+        PackageSample(name='p3', version='1.0', links=[(Lt.PACKAGE_DOWNLOAD, 'http://foo/xxx')]).expect(effname='bar'),
+        PackageSample(name='p4', version='1.0').expect(effname='bar'),
+    )
+
+
 def test_sourceforge():
     check_transformer(
         '[ { sourceforge: "foo", setname: bar } ]',

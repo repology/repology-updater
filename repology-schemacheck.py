@@ -366,6 +366,7 @@ schemas = {
             'verle': str,
             'flag': str,
             'noflag': str,
+            'nowww': True,
 
             'setname': str,
             'setver': str,

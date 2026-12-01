@@ -356,6 +356,19 @@ def wwwprefix(ruledata: Any) -> Matcher:
 
 
 @_matcher_generator
+def nowww(ruledata: Any) -> Matcher:
+    def matcher(package: Package, package_context: PackageContext, match_context: MatchContext) -> bool:
+        if package.links is not None:
+            for link_type, *url_frag in package.links:
+                if LinkType.is_relevant_for_rule_matching(link_type):
+                    return False
+
+        return True
+
+    return matcher
+
+
+@_matcher_generator
 def sourceforge(ruledata: Any) -> Matcher:
     url_prefixes = []
     for project in yaml_as_lowercase_list(ruledata['sourceforge']):
