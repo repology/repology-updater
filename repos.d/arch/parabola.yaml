@@ -27,7 +27,7 @@
   packagelinks:
     - type: PACKAGE_HOMEPAGE
       url: 'https://www.parabola.nu/packages/{subrepo}/x86_64/{binname}/'
-  groups: [ all, production ]
+  groups: [ all ]
 
 - name: parabola_testing
   type: repository
@@ -55,4 +55,4 @@
   packagelinks:
     - type: PACKAGE_HOMEPAGE
       url: 'https://www.parabola.nu/packages/{subrepo}/x86_64/{binname}/'
-  groups: [ all, production ]
+  groups: [ all ]
