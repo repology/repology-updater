@@ -174,7 +174,6 @@ rulesets = families + [
     'liguros',
     'macosx',
     'macosxbins',
-    'maemo',
     'manjaro',
     'melpa',
     'melpa_stable',
