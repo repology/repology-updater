@@ -1,18 +1,16 @@
 ###########################################################################
 # NixOS packages
 ###########################################################################
-{% macro nix(branch, minpackages, valid_till, build_logs=False, use_pname=False) %}
+{% macro nix(branch, minpackages, valid_till, build_logs=False) %}
 - name: nix_stable_{{branch|replace('.', '_')}}
   type: repository
   desc: nixpkgs stable {{branch}}
   statsgroup: nix
   family: nix
-  ruleset: [nix, {% if use_pname %}nix_name{% else %}nix_no_name{% endif %} ]
+  ruleset: [nix, {% if branch >= '26.05' %}nix_name{% else %}nix_no_name{% endif %} ]
   color: '7eb2dd'
   minpackages: {{minpackages}}
-  {% if valid_till %}
   valid_till: {{valid_till}}
-  {% endif %}
   default_maintainer: fallback-mnt-nix@repology
   sources:
     - name: packages.json
@@ -21,13 +19,11 @@
         url: https://channels.nixos.org/nixos-{{branch}}/packages.json.br
       parser:
         class: NixJsonParser
-        {% if branch %}
         branch: "{{branch}}"
-        {% endif %}
         {% if not build_logs %}
         enable_build_log_links: false
         {% endif %}
-        use_pname: {{ use_pname }}
+        use_pname: {% if branch >= '26.05' %}true{% else %}false{% endif %}
   repolinks:
     - desc: NixOS home
       url: https://nixos.org
@@ -46,9 +42,8 @@
 {{ nix('24.11', minpackages=110000, valid_till='2025-06-30') }}
 {{ nix('25.05', minpackages=120000, valid_till='2025-12-31') }}
 {{ nix('25.11', minpackages=130000, valid_till='2026-06-30') }}
-# following versions MUST set use_pname = true
-{{ nix('26.05', minpackages=140000, valid_till='2026-12-31', build_logs=True, use_pname=True) }} # XXX: disable build_logs after valid_till date
-{{ nix('26.11', minpackages=140000, valid_till='2027-06-30', build_logs=True, use_pname=True) }} # XXX: disable build_logs after valid_till date
+{{ nix('26.05', minpackages=140000, valid_till='2026-12-31', build_logs=True) }} # XXX: disable build_logs after valid_till date
+{{ nix('26.11', minpackages=140000, valid_till='2027-06-30', build_logs=True) }} # XXX: disable build_logs after valid_till date
 
 - name: nix_unstable
   type: repository
