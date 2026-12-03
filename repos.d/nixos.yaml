@@ -48,6 +48,7 @@
 {{ nix('25.11', minpackages=130000, valid_till='2026-06-30') }}
 # following versions MUST set use_pname = true
 {{ nix('26.05', minpackages=140000, valid_till='2026-12-31', build_logs=True, use_pname=True) }} # XXX: disable build_logs after valid_till date
+{{ nix('26.11', minpackages=140000, valid_till='2027-06-30', build_logs=True, use_pname=True) }} # XXX: disable build_logs after valid_till date
 
 - name: nix_unstable
   type: repository
