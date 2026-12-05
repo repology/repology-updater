@@ -85,7 +85,7 @@ class Environment:
 
     @cached_method
     def get_repo_processor(self) -> RepositoryProcessor:
-        return RepositoryProcessor(self.get_repo_manager(), self.options.statedir, self.options.parseddir, safety_checks=self.options.enable_safety_checks)
+        return RepositoryProcessor(self.get_repo_manager(), self.options.statedir, self.options.parseddir, safety_checks=self.options.enable_safety_checks, rust_updater_binary=self.options.rust_updater_binary)
 
     @cached_method
     def get_rules_config(self) -> YamlConfig:
@@ -324,6 +324,7 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument('--enabled-repositories', default=config['REPOSITORIES'], metavar='repo|group', nargs='*', help='own or group name(s) of repositories which are enabled and shown in repology')
     parser.add_argument('--config-cache', default=config['CONFIG_CACHE_DIR'], help='path to directory for caching parsed repository and rule data')
     parser.add_argument('--maintainers-config', default=config['MAINTAINERS_CONFIG'], help='path to maintainers.yaml')
+    parser.add_argument('--rust-updater-binary', type=str, help='path to rust repology-updater binary')
 
     grp = parser.add_argument_group('Initialization actions (destructive!)')
     grp.add_argument('-i', '--initdb', action='store_true', help='(re)initialize database schema')

@@ -126,6 +126,7 @@ class Repository:
     update_period: datetime.timedelta
     minpackages: int
     pessimized: Optional[str]
+    parse_with_rust: bool
 
     shadow: bool
     incomplete: bool
@@ -193,6 +194,7 @@ class RepositoryManager:
                 update_period=_parse_duration(repodata.get('update_period', 600)),
                 minpackages=repodata.get('minpackages', 0),
                 pessimized=repodata.get('pessimized'),
+                parse_with_rust=repodata.get('parse_with_rust', False),
 
                 shadow=repodata.get('shadow', False),
                 incomplete=repodata.get('incomplete', False),

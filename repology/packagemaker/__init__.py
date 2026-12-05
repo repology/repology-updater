@@ -18,6 +18,7 @@
 import warnings
 from abc import abstractmethod
 from copy import deepcopy
+from dataclasses import dataclass
 from functools import wraps
 from typing import Any, Callable, Iterable, Self, Type, TypeVar
 
@@ -37,6 +38,7 @@ _MAX_URL_LENGTH = 2047
 _MAX_SUMMARY_LENGTH = 1024
 
 
+@dataclass
 class PackageTemplate:
     __slots__ = [
         'subrepo',
@@ -106,7 +108,7 @@ class PackageTemplate:
         self.subrepo = None
 
         self.version = None
-        self.origversion = None
+        self.origversion = None  # missing
         self.rawversion = None
 
         self.binnames = []
@@ -234,6 +236,48 @@ class PackageMaker(PackageMakerBase):
 
     def _get_ident(self) -> str:
         return self._ident or self._name_mapper.describe() or 'item #{}'.format(self._itemno)
+
+    def fill_from_rust(self, data):
+        name_mapper = NameMapper()
+        if (name := data.pop('srcname', None)) is not None:
+            name_mapper.add_name(name, NameType.RAW_SRCNAME)
+        if (name := data.pop('binname', None)) is not None:
+            name_mapper.add_name(name, NameType.RAW_BINNAME)
+        if (name := data.pop('trackname', None)) is not None:
+            name_mapper.add_name(name, NameType.RAW_TRACKNAME)
+        if (name := data.pop('visiblename', None)) is not None:
+            name_mapper.add_name(name, NameType.RAW_VISIBLENAME)
+        if (name := data.pop('projectname_seed', None)) is not None:
+            name_mapper.add_name(name, NameType.RAW_PROJECTNAME_SEED)
+
+        data['origversion'] = data['version']
+
+        if (category := data.pop('category', None)) is not None:
+            data['categories'] = [category]
+
+        log_lines = data.pop('log_lines', [])
+
+        if 'links' in data:
+            links = []
+            for link in data['links']:
+                if fragment := link.get('fragment', None):
+                    links.append((link['type'], link['url'], fragment))
+                else:
+                    links.append((link['type'], link['url']))
+            data['links'] = links
+
+        self._package = PackageTemplate()
+        for k, v in data.items():
+            setattr(self._package, k, v)
+        self._name_mapper = name_mapper
+
+        for log_line in log_lines:
+            if log_line['severity'] == 'ERROR':
+                self.log(log_line['message'], Logger.ERROR)
+            elif log_line['severity'] == 'WARNING':
+                self.log(log_line['message'], Logger.WARNING)
+            else:
+                self.log(log_line['message'])
 
     @_simple_setter('name', str, nzs.strip, nzs.forbid_newlines)
     def add_name(self, name: str, name_type: int) -> None:

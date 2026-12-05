@@ -238,6 +238,7 @@ schemas = {
             'update_period': Any(int, str),
             Required('minpackages'): int,
             'pessimized': str,
+            'parse_with_rust': bool,
             Required('sources'): [
                 {
                     Required('name'): Any(str, [str]),

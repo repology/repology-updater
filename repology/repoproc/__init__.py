@@ -54,11 +54,12 @@ class InconsistentPackage(Exception):
 
 
 class RepositoryProcessor:
-    def __init__(self, repomgr: RepositoryManager, statedir: str, parseddir: str, safety_checks: bool = True) -> None:
+    def __init__(self, repomgr: RepositoryManager, statedir: str, parseddir: str, safety_checks: bool = True, rust_updater_binary = None) -> None:
         self.repomgr = repomgr
         self.statedir = statedir
         self.parseddir = parseddir
         self.safety_checks = safety_checks
+        self.rust_updater_binary = rust_updater_binary
 
         self.fetcher_factory = ClassFactory('repology.fetchers.fetchers', superclass=Fetcher)
         self.parser_factory = ClassFactory('repology.parsers.parsers', superclass=Parser)
@@ -173,11 +174,21 @@ class RepositoryProcessor:
 
                 yield package
 
-        return postprocess_parsed_packages(
-            self.parser_factory.spawn(
+        if self.rust_updater_binary and repository.parse_with_rust:
+            parser = self.parser_factory.spawn(
+                'RustParser',
+                rust_updater_binary=self.rust_updater_binary,
+                real_parser_name=source.parser['class'],
+                real_parser_args={k: v for k, v in source.parser.items() if k != 'class'},
+            )
+        else:
+            parser = self.parser_factory.spawn(
                 source.parser['class'],
                 **{k: v for k, v in source.parser.items() if k != 'class'}
-            ).iter_parse(
+            )
+
+        return postprocess_parsed_packages(
+            parser.iter_parse(
                 self._get_state_source_path(repository, source),
                 PackageFactory(logger)
             )

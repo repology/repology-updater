@@ -40,6 +40,13 @@ class NameType:
     GENERIC_CATNAME_NAME: ClassVar[int] = 1020
     GENERIC_CATNAME_FULL_NAME: ClassVar[int] = 1021
 
+    # Raw (to be filled from already classified name set)
+    RAW_SRCNAME: ClassVar[int] = 2000
+    RAW_BINNAME: ClassVar[int] = 2001
+    RAW_TRACKNAME: ClassVar[int] = 2002
+    RAW_VISIBLENAME: ClassVar[int] = 2003
+    RAW_PROJECTNAME_SEED: ClassVar[int] = 2004
+
     # Individual repos
     WIKIDATA_ENTITY: ClassVar[int] = 20
     WIKIDATA_LABEL: ClassVar[int] = 21
@@ -314,6 +321,13 @@ _MAPPINGS = [
         visiblename=NameType.GENERIC_CATNAME_FULL_NAME,
         projectname_seed=NameType.GENERIC_CATNAME_NAME,
         trackname=NameType.GENERIC_CATNAME_FULL_NAME,
+    ),
+    _NameMapping(
+        srcname=NameType.RAW_SRCNAME,
+        binname=NameType.RAW_BINNAME,
+        trackname=NameType.RAW_TRACKNAME,
+        visiblename=NameType.RAW_VISIBLENAME,
+        projectname_seed=NameType.RAW_PROJECTNAME_SEED,
     ),
     # KaOS
     _NameMapping(
