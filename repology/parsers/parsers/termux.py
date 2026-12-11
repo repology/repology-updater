@@ -45,6 +45,8 @@ class TermuxJsonParser(Parser):
 
                 pkg.set_summary(packagedata['description'])
 
+                pkg.add_categories(packagedata.get('category'))
+
                 pkg.add_maintainers(extract_maintainers(packagedata['maintainer']))
 
                 # maintainer may also be in '@username' form
