@@ -13,9 +13,14 @@
   'packages': 'openwrt/packages',
   'routing': 'openwrt-routing/packages',
   'telephony': 'openwrt/telephony',
+  'video': 'openwrt/video',
 } %}
 
-{% macro openwrt(version, arch, minpackages, valid_till=None, disabled=False) %}
+{# subrepos: feeds published for this release
+   base_prefix: path of base packages in openwrt/openwrt relative to
+   their source; 'package/' since 25.12, which reports feeds/base/<path>
+   instead of feeds/base/package/<path> #}
+{% macro openwrt(version, arch, minpackages, subrepos, base_prefix, valid_till=None, disabled=False) %}
 {% set dotversion = version %}
 {% set usversion = version.replace('.', '_') %}
 {% set branch = 'master' if version == 'snapshot' else 'openwrt-' + dotversion %}
@@ -33,7 +38,8 @@
   valid_till: {{valid_till}}
   {% endif %}
   sources:
-    {% for sub in ['base', 'luci', 'packages', 'routing', 'telephony'] %}
+    {% for sub in subrepos %}
+    {% set prefix = base_prefix if sub == 'base' else '' %}
     - name: {{sub}}
       fetcher:
         class: FileFetcher
@@ -43,11 +49,11 @@
       subrepo: {{sub}}
       packagelinks:
         - type: PACKAGE_SOURCES
-          url: 'https://github.com/{{subrepos_repos[sub]}}/tree/{{branch}}/{path}'
+          url: 'https://github.com/{{subrepos_repos[sub]}}/tree/{{branch}}/{{prefix}}{path}'
         - type: PACKAGE_RECIPE
-          url: 'https://github.com/{{subrepos_repos[sub]}}/blob/{{branch}}/{path}/Makefile'
+          url: 'https://github.com/{{subrepos_repos[sub]}}/blob/{{branch}}/{{prefix}}{path}/Makefile'
         - type: PACKAGE_RECIPE_RAW
-          url: 'https://raw.githubusercontent.com/{{subrepos_repos[sub]}}/{{branch}}/{path}/Makefile'
+          url: 'https://raw.githubusercontent.com/{{subrepos_repos[sub]}}/{{branch}}/{{prefix}}{path}/Makefile'
     {% endfor %}
   repolinks:
     - desc: OpenWrt home
@@ -63,7 +69,12 @@
 # https://endoflife.date/openwrt (for some reason this has more precise info)
 
 # no links because there's no 17.01 branch in the repos
-{{ openwrt('23.05', 'x86_64', minpackages=8000, valid_till='2025-08-31') }}
-{{ openwrt('24.10', 'x86_64', minpackages=6000, valid_till='2026-09-30') }}
+{{ openwrt('23.05', 'x86_64', minpackages=8000, valid_till='2025-08-31',
+           subrepos=['base', 'luci', 'packages', 'routing', 'telephony'], base_prefix='') }}
+{{ openwrt('24.10', 'x86_64', minpackages=6000, valid_till='2026-09-30',
+           subrepos=['base', 'luci', 'packages', 'routing', 'telephony'], base_prefix='') }}
+{{ openwrt('25.12', 'x86_64', minpackages=6000, valid_till='2027-02-28',
+           subrepos=['base', 'luci', 'packages', 'routing', 'telephony', 'video'], base_prefix='package/') }}
 # disabled because of package flapping
-{{ openwrt('snapshot', 'x86_64', minpackages=0, disabled=True) }}
+{{ openwrt('snapshot', 'x86_64', minpackages=0, disabled=True,
+           subrepos=['base', 'luci', 'packages', 'routing', 'telephony', 'video'], base_prefix='package/') }}
