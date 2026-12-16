@@ -239,16 +239,13 @@ class PackageMaker(PackageMakerBase):
 
     def fill_from_rust(self, data):
         name_mapper = NameMapper()
-        if (name := data.pop('srcname', None)) is not None:
-            name_mapper.add_name(name, NameType.RAW_SRCNAME)
-        if (name := data.pop('binname', None)) is not None:
-            name_mapper.add_name(name, NameType.RAW_BINNAME)
-        if (name := data.pop('trackname', None)) is not None:
-            name_mapper.add_name(name, NameType.RAW_TRACKNAME)
-        if (name := data.pop('visiblename', None)) is not None:
-            name_mapper.add_name(name, NameType.RAW_VISIBLENAME)
-        if (name := data.pop('projectname_seed', None)) is not None:
-            name_mapper.add_name(name, NameType.RAW_PROJECTNAME_SEED)
+        name_mapper.fill_from_rust(
+            srcname=data.pop('srcname', None),
+            binname=data.pop('binname', None),
+            trackname=data.pop('trackname', None),
+            visiblename=data.pop('visiblename', None),
+            projectname_seed=data.pop('projectname_seed', None),
+        )
 
         data['origversion'] = data['version']
 
