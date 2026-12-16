@@ -20,7 +20,6 @@ from typing import Any, Iterable
 from subprocess import Popen, PIPE
 
 from repology.packagemaker import NameType, PackageFactory, PackageMaker
-from repology.logger import Logger
 from repology.parsers import Parser
 from repology.parsers.maintainers import extract_maintainers
 from repology.parsers.versions import VersionStripper
@@ -49,12 +48,14 @@ class RustParser(Parser):
         ]
 
         with Popen(command, stdout=PIPE, text=True) as process:
-            factory.log('parsing this with Rust!', severity=Logger.WARNING)
+            factory.log('Parsing this with Rust parser')
             for event in map(json.loads, process.stdout):
                 if (package := event.get('package')) is not None:
                     with factory.begin() as pkg:
                         pkg.fill_from_rust(package)
                         yield pkg
+                if (log := event.get('log')) is not None:
+                    factory.log(log)
                 if (exception := event.get('exception')) is not None:
                     raise RuntimeError(exception)
                 if event.get('finish', False):
