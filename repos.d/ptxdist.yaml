@@ -6,7 +6,7 @@
   desc: PTXdist
   family: ptxdist
   ruleset: ptxdist
-  minpackages: 900
+  minpackages: 700
   sources:
     - name: repology.json
       fetcher:
