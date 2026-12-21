@@ -221,7 +221,7 @@
   packagelinks:
     - type: PACKAGE_HOMEPAGE
       url: "https://www.wikidata.org/wiki/{srcname}"
-  groups: [ all, production ]
+  groups: [ all ] # fetch fails or returns invalid data
 
 # Some additional useful requests
 #
