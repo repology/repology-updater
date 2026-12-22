@@ -82,7 +82,7 @@ class PyPiCacheJsonParser(Parser):
                 if info['author_email']:
                     for maintainer in map(str.strip, info['author_email'].split(',')):
                         if ' ' in maintainer or '"' in maintainer or '<' in maintainer or "'" in maintainer or '@' not in maintainer:
-                            pkg.log('Skipping garbage maintainer email "{maintainer}"', severity=Logger.WARNING)
+                            pkg.log(f'Skipping garbage maintainer email "{maintainer}"', severity=Logger.WARNING)
                         else:
                             pkg.add_maintainers(maintainer)
 
