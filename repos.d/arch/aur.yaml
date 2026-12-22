@@ -30,3 +30,27 @@
     - type: PACKAGE_RECIPE_RAW
       url: 'https://aur.archlinux.org/cgit/aur.git/plain/PKGBUILD?h={srcname|quote}'
   groups: [ all, production ]
+
+- name: vaur
+  type: repository
+  desc: VAUR
+  family: arch
+  ruleset: [ arch, aur ]
+  minpackages: 48000
+  default_maintainer: fallback-mnt-vaur@repology
+  sources:
+    - name: packages-meta-ext-v1.json
+      fetcher:
+        class: FileFetcher
+        url: https://vaur.butterfly.so/packages-meta-ext-v1.json.gz
+        compression: gz
+      parser:
+        class: AURJsonParser
+        maintainer_host: aur
+  repolinks:
+    - desc: VAUR Home
+      url: https://vaur.butterfly.so/
+  packagelinks:
+    - type: PACKAGE_HOMEPAGE
+      url: 'https://vaur.butterfly.so/packages/{binname}'
+  groups: [ all, production ]
