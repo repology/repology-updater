@@ -69,7 +69,7 @@ def parse_rpm_vertags(vertags: Any) -> list[str]:
     elif vertags is None:
         return []
     else:
-        raise RuntimeError('bad vertags format: {vertags}')
+        raise RuntimeError(f'bad vertags format: {vertags}')
 
 
 def parse_rpm_version(vertags: list[str], version: str, release: str) -> tuple[str, int]:
