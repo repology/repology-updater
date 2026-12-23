@@ -47,7 +47,7 @@ def _group_packages_by_version(packages: Iterable[Package]) -> Iterator[list[Pac
 class VersionGroup:
     """A set of equally versioned packages with some aggregate values."""
 
-    all_flags: int = 0
+    is_altver: bool = False
     is_devel: bool = False
     totally_ignored: bool = False
     packages: list[Package] = field(default_factory=list)
@@ -57,6 +57,7 @@ class VersionGroup:
 def group_packages(packages: Iterable[Package], suppress_ignore: bool = True) -> Iterator[VersionGroup]:
     for packages in _group_packages_by_version(packages):
         all_flags = 0
+        has_non_altver = False
         has_non_devel = False
         totally_ignored = not suppress_ignore
         branches = set()
@@ -66,6 +67,9 @@ def group_packages(packages: Iterable[Package], suppress_ignore: bool = True) ->
 
             if not package.has_flag(PackageFlags.ANY_IGNORED):
                 totally_ignored = False
+
+            if not package.has_flag(PackageFlags.ALTVER) and (suppress_ignore or not package.has_flag(PackageFlags.ANY_IGNORED)):
+                has_non_altver = True
 
             if not package.has_flag(PackageFlags.DEVEL | PackageFlags.WEAK_DEVEL):
                 has_non_devel = True
@@ -85,7 +89,7 @@ def group_packages(packages: Iterable[Package], suppress_ignore: bool = True) ->
         )
 
         yield VersionGroup(
-            all_flags=all_flags,
+            is_altver=bool(all_flags & PackageFlags.ALTVER) and not has_non_altver,
             is_devel=is_devel,
             totally_ignored=totally_ignored,
             packages=packages,

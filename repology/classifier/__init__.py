@@ -46,15 +46,15 @@ def _classify_packages_inner(packages: Iterable[Package], project_is_unique: boo
         while not current_section.is_suitable_for_group(group):
             current_section = current_section.get_next_section()
 
-        current_section.add_package(group.packages[0], cast(bool, group.all_flags & PackageFlags.ALTVER))
+        current_section.add_package(group.packages[0], group.is_altver)
 
     # Pass 2: assign sections for all groups
     current_section = sections[0]
     for group in groups:
         while not (
-            current_section.contains_package(group.packages[0], cast(bool, group.all_flags & PackageFlags.ALTVER))
+            current_section.contains_package(group.packages[0], group.is_altver)
             or current_section.is_suitable_for_group(group)
-            or current_section.follows_package(group.packages[0], cast(bool, group.all_flags & PackageFlags.ALTVER))
+            or current_section.follows_package(group.packages[0], group.is_altver)
         ):
             current_section = current_section.get_next_section()
 

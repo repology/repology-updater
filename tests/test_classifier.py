@@ -357,6 +357,35 @@ def test_altver():
     )
 
 
+def test_altver_same_version():
+    # 1.4.0.0 and 1.4.0 are equal, altver on the former should not affect the latter
+    check_classify(
+        PackageSample(repo='1', version='1.4.0.0', flags=Pf.ALTVER).expect(versionclass=Ps.NEWEST),
+        PackageSample(repo='2', version='1.4.0').expect(versionclass=Ps.NEWEST),
+    )
+
+    check_classify(
+        PackageSample(repo='1', version='1.4.0.0', flags=Pf.ALTVER).expect(versionclass=Ps.NEWEST),
+        PackageSample(repo='2', version='1.4.0').expect(versionclass=Ps.NEWEST),
+        PackageSample(repo='3', version='1.3.0').expect(versionclass=Ps.OUTDATED),
+    )
+
+    check_classify(
+        PackageSample(repo='0', version='1.4.0.5', flags=Pf.ALTVER).expect(versionclass=Ps.NEWEST),
+        PackageSample(repo='1', version='1.4.0.0', flags=Pf.ALTVER).expect(versionclass=Ps.OUTDATED),
+        PackageSample(repo='2', version='1.4.0').expect(versionclass=Ps.NEWEST),
+    )
+
+
+def test_altver_same_version_ignored():
+    # ignored package should not make version count as non-altver
+    check_classify(
+        PackageSample(repo='1', version='1.4.0.0', flags=Pf.ALTVER).expect(versionclass=Ps.NEWEST),
+        PackageSample(repo='2', version='1.4.0', flags=Pf.IGNORE).expect(versionclass=Ps.IGNORED),
+        PackageSample(repo='3', version='1.3.0').expect(versionclass=Ps.NEWEST),
+    )
+
+
 def test_altscheme():
     check_classify(
         PackageSample(repo='1', version='1235', flags=Pf.ALTSCHEME).expect(versionclass=Ps.NEWEST),
