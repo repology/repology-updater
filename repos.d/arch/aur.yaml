@@ -53,4 +53,6 @@
   packagelinks:
     - type: PACKAGE_HOMEPAGE
       url: 'https://vaur.butterfly.so/packages/{binname}'
+    - type: PACKAGE_RECIPE_RAW
+      url: 'https://vaur.butterfly.so/cgit/aur.git/plain/PKGBUILD?h={srcname|quote}'
   groups: [ all, production ]
