@@ -58,6 +58,7 @@ class WikidataJsonParser(Parser):
 
                 total_entries += 1
 
+                has_preferred = False
                 pkgs_preferred = []
                 pkgs_normal = []
 
@@ -73,6 +74,9 @@ class WikidataJsonParser(Parser):
                     is_foreign_os_release = 'o' in flags and 'O' not in flags
                     is_foreign_platform_release = 'p' in flags and 'P' not in flags
                     is_preferred = 'R' in flags
+
+                    # A filtered preferred version still outranks all normal versions.
+                    has_preferred |= is_preferred
 
                     if is_foreign_os_release:
                         verpkg.log('version {} skipped due to bad OS'.format(version), severity=Logger.NOTICE)
@@ -113,7 +117,7 @@ class WikidataJsonParser(Parser):
                         pkg.log('devel version {} < preferred {} (may need preferred rank for devel version)'.format(max_devel_version, max_preferred_version), severity=Logger.WARNING)
 
                     yield from pkgs_preferred
-                else:
+                elif not has_preferred:
                     num_devel = 0
                     num_stable = 0
                     for pkg in pkgs_normal:
