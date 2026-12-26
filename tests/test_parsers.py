@@ -17,7 +17,11 @@
 
 import json
 
+import pytest
+
 from repology.config import config
+from repology.packagemaker import PackageFactory
+from repology.parsers.parsers.wikidata import WikidataJsonParser
 from repology.repomgr import RepositoryManager
 from repology.repoproc import RepositoryProcessor
 from repology.yamlloader import YamlConfig
@@ -39,3 +43,24 @@ def test_parsers_regress(regtest):
                 for package in repoproc.iter_parse(reponames=['have_testdata'])
             )
         )
+
+
+@pytest.mark.parametrize('versions,expected', [
+    ('1|S␞2|R|X', []),
+    ('1|S␞2|R|o', []),
+    ('1|S␞2|R|p', []),
+    ('1|S␞2|R|X␞3|R|S', ['3']),
+    ('1|S␞2|X', ['1']),
+])
+def test_wikidata_preferred_rank(tmp_path, versions, expected):
+    binding = {
+        'project': {'value': 'http://www.wikidata.org/entity/Q1'},
+        'projectLabel': {'value': 'Example'},
+        'repology_projects': {'value': 'example'},
+        'versions': {'value': versions},
+    }
+    path = tmp_path / 'result.json'
+    path.write_text(json.dumps({'results': {'bindings': [binding]}}))
+
+    packages = WikidataJsonParser().iter_parse(str(path), PackageFactory())
+    assert [pkg.version for pkg in packages] == expected
