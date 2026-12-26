@@ -1,0 +1,25 @@
+- name: lunar
+  type: repository
+  desc: Lunar Linux
+  family: lunar
+  ruleset: lunar
+  minpackages: 3000
+  sources:
+    - name: index.json
+      fetcher:
+        class: FileFetcher
+        url: https://lunar-linux.org/modules/index.json
+      parser:
+        class: LunarJsonParser
+  repolinks:
+    - desc: Lunar Linux home
+      url: https://lunar-linux.org/
+    - desc: Modules
+      url: https://lunar-linux.org/modules/
+  packagelinks:
+    - type: PACKAGE_HOMEPAGE
+      url: 'https://lunar-linux.org/modules/{srcname|quote}/'
+    # Recipes can be named DETAILS or DETAILS.x86_64.
+    - type: PACKAGE_RECIPE
+      url: 'https://github.com/lunar-linux/moonbase-{subrepo}/tree/master/{path|quote}'
+  groups: [ all ] # pending rules for unprefixed Perl and Python modules
