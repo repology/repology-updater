@@ -140,6 +140,7 @@ families = [
     'xrepo',
     'yacp',
     'yiffos',
+    'zoidberg',
 ]
 
 rulesets = families + [

@@ -1,0 +1,34 @@
+###########################################################################
+# Zoidberg
+###########################################################################
+- name: zoidberg
+  type: repository
+  desc: Zoidberg
+  family: zoidberg
+  ruleset: zoidberg
+  minpackages: 2000
+  default_maintainer: fallback-mnt-zoidberg@repology
+  sources:
+    - name: repology.json
+      fetcher:
+        class: FileFetcher
+        url: 'https://gitlab.com/zillowe/zillwen/zusty/zoidberg/-/raw/main/index/repology.json'
+      parser:
+        class: ZoidbergJsonParser
+  repolinks:
+    - desc: Zoidberg home
+      url: https://zillowe.qzz.io/zds/zoidberg
+    - desc: Zoidberg on GitLab
+      url: https://gitlab.com/zillowe/zillwen/zusty/zoidberg
+    - desc: Zoi package manager
+      url: https://zillowe.qzz.io/zds/zoi
+  packagelinks:
+    - type: PACKAGE_HOMEPAGE
+      url: 'https://zillowe.qzz.io/zds/zoidberg/packages/{path}'
+    - type: PACKAGE_SOURCES
+      url: 'https://gitlab.com/zillowe/zillwen/zusty/zoidberg/-/tree/main/{path}'
+    - type: PACKAGE_RECIPE
+      url: 'https://gitlab.com/zillowe/zillwen/zusty/zoidberg/-/blob/main/{path}/{recipe}.pkg.lua'
+    - type: PACKAGE_RECIPE_RAW
+      url: 'https://gitlab.com/zillowe/zillwen/zusty/zoidberg/-/raw/main/{path}/{recipe}.pkg.lua'
+  groups: [ all, production ]
